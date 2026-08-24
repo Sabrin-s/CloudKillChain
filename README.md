@@ -1,10 +1,5 @@
 # 🛡️ CloudKillChain — Cloud Attack Path & Blast-Radius Graph Simulator
-
-> **Wexa AI Candidate Take-Home Assignment Submission**  
-> **Database Layer**: CognoDB Cloud (openCypher over Bolt Protocol / official Neo4j Driver)  
-> **Live Demo**: [Hosted App Demo Link](https://cloudkillchain.onrender.com) *(or run locally in 1 command)*  
-> **Author / Candidate**: [Your Name]  
-> **Contact**: hr@wexa.ai  
+  
 
 ---
 
@@ -33,15 +28,15 @@ $$\text{External Attacker} \xrightarrow{\text{exploits}} \text{Public Ingress} \
 
 ```mermaid
 graph TD
-    ThreatActor["👤 ThreatActor\n(FIN7, Lazarus, Insider)"] -->|EXPLOITS| Vulnerability["⚠️ Vulnerability\n(CVE-2024-3094, Leaked STS)"]
+    ThreatActor["👤 ThreatActor\n(FIN7, Lazarus, Insider)"] -->|EXPLOITS| Vulnerability
     ThreatActor -->|HAS_ACCESS| Entrypoint
-    Vulnerability -->|AFFECTS| Entrypoint["🌐 Entrypoint\n(Public API Gateway, Ingress)"]
-    Vulnerability -->|AFFECTS| ComputeAsset["💻 ComputeAsset\n(Payment Pod, EC2 Worker)"]
+    Vulnerability -->|AFFECTS| Entrypoint
+    Vulnerability -->|AFFECTS| ComputeAsse
     Entrypoint -->|ROUTES_TRAFFIC_TO| ComputeAsset
     ComputeAsset -->|LATERAL_MOVE| ComputeAsset
-    ComputeAsset -->|ASSUMES_ROLE| IdentityRole["🔑 IdentityRole\n(EKS Role, EC2 InstanceProfile)"]
+    ComputeAsset -->|ASSUMES_ROLE| IdentityRole
     IdentityRole -->|ESCALATES_TO| IdentityRole
-    IdentityRole -->|CAN_READ| DataAsset["👑 DataAsset (Crown Jewel)\n(Postgres PII, Secrets Manager)"]
+    IdentityRole -->|CAN_READ| DataAsset
     ComputeAsset -->|CONNECTS_TO| DataAsset
 ```
 
@@ -154,26 +149,8 @@ Open **[http://localhost:3000](http://localhost:3000)** in your browser!
 
 ---
 
-## 7. Free Cloud Deployment (Render / Vercel / Railway)
 
-This repository is optimized for **100% free 1-click deployment**:
-
-### Deploying to Render.com (Free Web Service)
-1. Push this repo to GitHub.
-2. Go to [Render Dashboard](https://dashboard.render.com) $\to$ **New Web Service**.
-3. Connect your GitHub repository.
-4. Set:
-   - **Build Command**: `npm install`
-   - **Start Command**: `npm start`
-5. Add Environment Variables:
-   - `COGNODB_URI`: `bolt+s://<instance-id>.databases.cognodb.cloud`
-   - `COGNODB_USER`: `cognodb`
-   - `COGNODB_PASSWORD`: `<your-password>`
-6. Click **Deploy Web Service**!
-
----
-
-## 8. Application Features & UI Walkthrough
+## 7. Application Features & UI Walkthrough
 
 1. **Cyber-Ops Interactive Command Center**:
    - High-performance HTML5 Canvas Force-Directed graph with custom glowing neon halos and real-time physics.
