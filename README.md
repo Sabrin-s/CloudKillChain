@@ -1,9 +1,11 @@
 # 🛡️ CloudKillChain — Cloud Attack Path & Blast-Radius Graph Simulator
-  
 
+## Deploy Link - https://cloudkillchain.onrender.com/
+  
+ 
 ---
 
-## 1. Overview & The Real-World Problem
+## Overview & The Real-World Problem
 
 In modern cloud environments (AWS, GCP, Kubernetes), single misconfigurations rarely trigger catastrophic breaches on their own. Instead, sophisticated adversaries exploit **"Toxic Combinations"**—chaining together seemingly minor vulnerabilities:
 
@@ -13,18 +15,7 @@ $$\text{External Attacker} \xrightarrow{\text{exploits}} \text{Public Ingress} \
 
 ---
 
-## 2. Why a Graph Database? (CognoDB vs Relational SQL)
-
-| Capability | Relational Database (SQL) | Graph Database (CognoDB / openCypher) |
-| :--- | :--- | :--- |
-| **Multi-Hop Attack Paths (3–8 hops)** | Requires 6+ nested table `JOIN`s or unbounded recursive CTEs. Query latency scales exponentially: $O(n^k)$. | **Index-Free Adjacency**: Traverses memory pointers directly in constant time per hop ($O(1)$ per hop). |
-| **Shortest Attack Vector (`shortestPath`)** | Not natively supported. Requires complex Dijkstra algorithms in application code or memory-intensive SQL workarounds. | **Native Native Pathfinding**: Single line of Cypher `shortestPath((attacker)-[*..8]->(target))` executing in $< 5\text{ms}$. |
-| **Blast Radius & Reachability** | Computing the transitive closure of all reachable assets requires iterative self-referential CTEs that risk Cartesian explosions. | **Outward Traversal**: `(origin)-[*1..4]->(reachable)` executes seamlessly regardless of schema depth. |
-| **Toxic Combinations & Cycle Detection** | Rigid schemas struggle with heterogeneous entity relationships (Pod $\to$ Role $\to$ Policy $\to$ Secret). | **Flexible Property Graph**: Models heterogeneous nodes and typed directional relationships natively. |
-
----
-
-## 3. Graph Data Model (Schema Diagram)
+## Graph Data Model (Schema Diagram)
 
 ```mermaid
 graph TD
@@ -91,7 +82,7 @@ RETURN DISTINCT
 ORDER BY minHopsAway ASC, isCrownJewel DESC
 ```
 
-### 3. Toxic IAM Combination Choke-Point Detection
+### Toxic IAM Combination Choke-Point Detection
 Identifies indirect privilege escalation paths leading into production assets:
 ```cypher
 MATCH (comp:ComputeAsset)-[:ASSUMES_ROLE]->(iam1:IdentityRole)-[:ESCALATES_TO]->(iam2:IdentityRole)-[:CAN_READ]->(crownJewel:DataAsset {isCrownJewel: true})
@@ -104,7 +95,7 @@ RETURN
 
 ---
 
-## 5. Setup & Running Locally
+##  Setup & Running Locally
 
 ### Prerequisites
 - Node.js (v18+)
@@ -141,7 +132,7 @@ Open **[http://localhost:3000](http://localhost:3000)** in your browser!
 
 ---
 
-## 6. How to Provision a Free CognoDB Instance (in 60 seconds)
+## How to Provision a Free CognoDB Instance (in 60 seconds)
 1. Go to [https://console.cognodb.com/signup](https://console.cognodb.com/signup) and create a free account (no credit card required).
 2. Click **Create Instance** $\to$ select the **Free (c0)** tier.
 3. Copy the **Bolt Connection URI** (`bolt+s://<id>.databases.cognodb.cloud`) and the generated password for user `cognodb`.
@@ -150,7 +141,7 @@ Open **[http://localhost:3000](http://localhost:3000)** in your browser!
 ---
 
 
-## 7. Application Features & UI Walkthrough
+##  Application Features & UI Walkthrough
 
 1. **Cyber-Ops Interactive Command Center**:
    - High-performance HTML5 Canvas Force-Directed graph with custom glowing neon halos and real-time physics.
