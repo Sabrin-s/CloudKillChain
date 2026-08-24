@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudKillChain — Cloud Attack Path & Blast-Radius Simulator</title>
+  <meta name="description" content="Interactive Cloud Security Graph Intelligence powered by CognoDB and openCypher. Simulate multi-hop cyber attack paths, analyze blast radiuses, and test air-gap remediation in real time.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-cyber-dark">
+  <div class="cyber-app">
+    
+    <!-- Top Command Header -->
+    <header class="cyber-header">
+      <div class="brand-group">
+        <div class="radar-scanner">
+          <div class="radar-sweep"></div>
+          <div class="radar-dot"></div>
+        </div>
+        <div>
+          <h1 class="brand-title">CLOUD<span class="text-crimson">KILLCHAIN</span> <span class="version-tag">GRAPH v2.0</span></h1>
+          <div class="brand-sub">CognoDB openCypher Attack Path Intelligence</div>
+        </div>
+      </div>
+
+      <!-- Quick Attack Scenario Presets -->
+      <div class="scenario-ribbon">
+        <span class="ribbon-label">BREACH SCENARIOS:</span>
+        <button class="scenario-btn active" id="btn-scenario-ransomware" data-threat="TA01" data-target="DB01">
+          <span class="btn-indicator red"></span> Ransomware -> Customer DB
+        </button>
+        <button class="scenario-btn" id="btn-scenario-apt" data-threat="TA02" data-target="DB02">
+          <span class="btn-indicator purple"></span> APT -> AWS Secret Keys
+        </button>
+        <button class="scenario-btn" id="btn-scenario-insider" data-threat="TA03" data-target="DB03">
+          <span class="btn-indicator amber"></span> Insider -> S3 Financial Dump
+        </button>
+        <button class="scenario-btn" id="btn-scenario-chokepoints">
+          <span class="btn-indicator cyan"></span> Toxic IAM Choke Points
+        </button>
+      </div>
+
+      <!-- Telemetry & Database Status -->
+      <div class="header-telemetry">
+        <div class="search-wrap">
+          <input type="text" id="global-search-input" placeholder="Search CVE, Pod, IAM..." autocomplete="off">
+          <div class="search-results-dropdown" id="search-dropdown" style="display: none;"></div>
+        </div>
+        <div class="db-pill" id="db-status-badge">
+          <span class="pulse-beacon"></span>
+          <span id="status-text">CognoDB Bolt: Connecting...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Command Workspace -->
+    <main class="cyber-grid">
+      
+      <!-- Left Cyber Operations Sidebar -->
+      <aside class="ops-sidebar">
+        
+        <!-- Mode Tabs -->
+        <div class="ops-mode-tabs">
+          <button class="ops-tab active" id="tab-red-team" data-tab="red">
+            <span>⚔️ Red Team (Attack)</span>
+          </button>
+          <button class="ops-tab" id="tab-blue-team" data-tab="blue">
+            <span>🛡️ Blue Team (Defense)</span>
+          </button>
+          <button class="ops-tab" id="tab-blast-radius" data-tab="blast">
+            <span>💥 Blast Radius</span>
+          </button>
+        </div>
+
+        <!-- Red Team: Attack Simulation Controls -->
+        <div class="ops-section" id="section-red-team">
+          <div class="section-head">
+            <span class="sec-title">ATTACK VECTOR CONFIGURATION</span>
+            <span class="hud-badge red">Multi-Hop Cypher</span>
+          </div>
+          <p class="sec-desc">Simulate how an adversary pivots across misconfigured containers and toxic IAM policies.</p>
+
+          <div class="field-group">
+            <label for="select-threat-actor">THREAT ACTOR (ORIGIN)</label>
+            <select id="select-threat-actor" class="cyber-select">
+              <option value="TA01">Ransomware Cartel (FIN7) [CRITICAL]</option>
+              <option value="TA02">Nation-State APT (Lazarus) [CRITICAL]</option>
+              <option value="TA03">Compromised Insider (Contractor) [HIGH]</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="select-crown-jewel">CROWN JEWEL TARGET</label>
+            <select id="select-crown-jewel" class="cyber-select">
+              <option value="DB01">Production PostgreSQL (Customer PII - 4.8M)</option>
+              <option value="DB02">AWS Secrets Manager (Master Stripe Keys)</option>
+              <option value="DB03">S3 Bucket: raw-financial-records (1.2 TB)</option>
+              <option value="DB04">Audit Logs Elasticsearch Cluster</option>
+            </select>
+          </div>
+
+          <button id="btn-launch-attack" class="cyber-btn-launch">
+            <span class="btn-glitch">⚡ LAUNCH BREACH SIMULATION</span>
+          </button>
+        </div>
+
+        <!-- Blue Team: Air-Gap Remediation Controls -->
+        <div class="ops-section" id="section-blue-team" style="display: none;">
+          <div class="section-head">
+            <span class="sec-title">AIR-GAP KILL-CHAIN DEFENSE</span>
+            <span class="hud-badge cyan">Cut-Vertex</span>
+          </div>
+          <p class="sec-desc">Click any toxic link below to sever the attack route and break the kill chain with zero downtime.</p>
+
+          <div class="choke-points-list" id="choke-points-list">
+            <!-- Dynamic Choke Points -->
+          </div>
+
+          <button id="btn-reset-airgaps" class="cyber-btn-secondary">
+            <span>🔄 Restore All Severed Connections</span>
+          </button>
+        </div>
+
+        <!-- Blast Radius Controls -->
+        <div class="ops-section" id="section-blast-radius" style="display: none;">
+          <div class="section-head">
+            <span class="sec-title">COMPROMISED ASSET BLAST RADIUS</span>
+            <span class="hud-badge amber">Outward Traversal</span>
+          </div>
+          <p class="sec-desc">Select an initial breach asset to compute lateral reachability and exposed crown jewels.</p>
+
+          <div class="field-group">
+            <label for="select-blast-origin">BREACHED ASSET</label>
+            <select id="select-blast-origin" class="cyber-select"></select>
+          </div>
+
+          <button id="btn-calc-blast" class="cyber-btn-blast">
+            <span>💥 CALCULATE BLAST RADIUS</span>
+          </button>
+        </div>
+
+        <!-- Cloud Asset Legend & Layer Filter -->
+        <div class="ops-section legend-card">
+          <div class="section-head">
+            <span class="sec-title">CLOUD ASSET TOPOLOGY</span>
+            <span class="count-tag" id="total-nodes-badge">24 Assets</span>
+          </div>
+          <div class="cyber-legend-grid">
+            <label class="c-legend-item">
+              <input type="checkbox" checked data-type="ThreatActor">
+              <span class="c-dot threat-dot"></span>
+              <span>Threat Actor</span>
+            </label>
+            <label class="c-legend-item">
+              <input type="checkbox" checked data-type="Vulnerability">
+              <span class="c-dot vuln-dot"></span>
+              <span>CVE / Exploit</span>
+            </label>
+            <label class="c-legend-item">
+              <input type="checkbox" checked data-type="Entrypoint">
+              <span class="c-dot ingress-dot"></span>
+              <span>Public Ingress</span>
+            </label>
+            <label class="c-legend-item">
+              <input type="checkbox" checked data-type="ComputeAsset">
+              <span class="c-dot compute-dot"></span>
+              <span>Compute (K8s/EC2)</span>
+            </label>
+            <label class="c-legend-item">
+              <input type="checkbox" checked data-type="IdentityRole">
+              <span class="c-dot iam-dot"></span>
+              <span>IAM Role</span>
+            </label>
+            <label class="c-legend-item">
+              <input type="checkbox" checked data-type="DataAsset">
+              <span class="c-dot crown-dot"></span>
+              <span>Crown Jewel DB</span>
+            </label>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- Center Interactive Attack Canvas -->
+      <section class="canvas-panel">
+        
+        <!-- HUD Overlay Bar -->
+        <div class="hud-top-bar">
+          <div class="hud-stat-pill">
+            <span class="hud-stat-label">ATTACK STATUS:</span>
+            <span class="hud-stat-value text-crimson" id="hud-attack-status">STANDBY</span>
+          </div>
+          <div class="hud-stat-pill">
+            <span class="hud-stat-label">HOPS TO TARGET:</span>
+            <span class="hud-stat-value" id="hud-hop-count">--</span>
+          </div>
+          <div class="hud-stat-pill">
+            <span class="hud-stat-label">RISK EXPOSURE:</span>
+            <span class="hud-stat-value text-amber" id="hud-risk-score">--</span>
+          </div>
+          <div class="hud-btn-group">
+            <button class="hud-btn" id="btn-zoom-in" title="Zoom In">+</button>
+            <button class="hud-btn" id="btn-zoom-out" title="Zoom Out">-</button>
+            <button class="hud-btn" id="btn-reset-view" title="Reset View">🎯</button>
+            <button class="hud-btn" id="btn-toggle-physics" title="Pause Physics">⏸️</button>
+          </div>
+        </div>
+
+        <!-- Canvas Visualizer Container -->
+        <div class="canvas-wrap" id="graph-container">
+          <canvas id="cyber-canvas"></canvas>
+          <div class="cyber-tooltip" id="cyber-tooltip" style="display: none;"></div>
+        </div>
+
+      </section>
+
+      <!-- Right Telemetry & Kill-Chain Log Sidebar -->
+      <aside class="intel-sidebar">
+        
+        <div class="intel-header">
+          <span class="intel-title">BREACH TELEMETRY & AUDIT</span>
+          <span class="intel-live-pill" id="intel-live-pill">READY</span>
+        </div>
+
+        <div class="intel-content" id="intel-content">
+          
+          <!-- Default Empty State -->
+          <div class="intel-empty" id="intel-empty-state">
+            <div class="crosshair-icon">🎯</div>
+            <h4>No Active Breach Simulation</h4>
+            <p>Click <strong>Launch Breach Simulation</strong> or select a scenario preset to trace real-time lateral movement and privilege escalation.</p>
+          </div>
+
+          <!-- Kill-Chain Step-by-Step Traversal Timeline -->
+          <div class="killchain-timeline" id="killchain-timeline" style="display: none;">
+            <!-- Dynamic Step Cards -->
+          </div>
+
+          <!-- Node Detail Inspector -->
+          <div class="node-inspector-view" id="node-inspector-view" style="display: none;">
+            <!-- Dynamic Node Props -->
+          </div>
+
+        </div>
+
+      </aside>
+
+    </main>
+
+    <!-- Bottom Collapsible openCypher Inspector Studio -->
+    <footer class="cypher-console" id="cypher-console">
+      <div class="cypher-console-head" id="cypher-toggle-btn">
+        <div class="console-head-left">
+          <span class="terminal-symbol">&gt;_</span>
+          <span class="console-title">openCypher Query Execution Engine (Bolt Protocol)</span>
+          <span class="exec-pill" id="cypher-timing">⏱️ 4ms (CognoDB)</span>
+        </div>
+        <div class="console-head-right">
+          <span class="console-hint">Click to expand / collapse</span>
+          <span class="console-chevron">▲</span>
+        </div>
+      </div>
+
+      <div class="cypher-console-body">
+        <div class="console-grid">
+          
+          <!-- Cypher Code -->
+          <div class="console-code-col">
+            <div class="col-head">
+              <span>PARAMETERIZED OPENCYPHER QUERY</span>
+              <button class="btn-copy" id="btn-copy-cypher">COPY CYPHER</button>
+            </div>
+            <pre class="code-terminal"><code id="code-cypher-display">// Live Cypher will render upon running any scenario</code></pre>
+            <div class="params-row">
+              <span class="param-lbl">PARAMETERS:</span>
+              <code id="code-params-display">{}</code>
+            </div>
+          </div>
+
+          <!-- Why Graph Database (SQL Relational Bottleneck) -->
+          <div class="console-sql-col">
+            <div class="col-head">
+              <span>WHY A GRAPH DATABASE? (SQL BOTTLENECK)</span>
+              <span class="sql-badge">O(n^k) Relational Explosion</span>
+            </div>
+            <div class="sql-note" id="sql-struggle-note">
+              <p>In standard SQL schemas, tracing multi-tier cyber attack paths requires <strong>6+ recursive table JOINs</strong> across normalized Asset, Port, IAM, and Role tables.</p>
+              <p>With <strong>CognoDB / openCypher</strong>, index-free adjacency enables native pointer-chasing graph traversal (<code>shortestPath</code>) in single-digit milliseconds.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/graph-renderer.js"></script>
+  <script src="js/cypher-drawer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
